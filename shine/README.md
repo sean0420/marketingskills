@@ -44,6 +44,8 @@ Sean의 개인 비서이자 업무 허브. 한 줄로 적거나 말하면 Shine�
 ```
 shine/
 ├── README.md              ← 이 문서. 프로젝트 개요와 바로가기
+├── HANDOFF.md             ← 개발자 안내서 (처음 받은 사람용)
+├── demo/index.html        ← 브라우저로 바로 여는 데모 (샘플 데이터)
 ├── app/
 │   └── shine.html         ← 앱 소스 (배포본과 동일)
 ├── docs/
