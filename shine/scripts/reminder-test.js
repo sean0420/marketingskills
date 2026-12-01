@@ -19,6 +19,7 @@ const items = [{ id: 'm1', type: 'event', title: 'Client weekly sync', area: 'wo
   let { ctx, p } = await open('2026-11-19T15:00:00Z');
   let t = await p.textContent('.alert').catch(() => '');
   check('60 min before: reminder shown', /미팅 리마인더/.test(t) && /60분 후 시작/.test(t) && /Client weekly sync/.test(t));
+  check('stat tiles unaffected by alert styles (4 tiles in one row)', await p.evaluate(() => { const t=[...document.querySelectorAll('.stats .stat')]; return t.length===4 && new Set(t.map(x=>Math.round(x.getBoundingClientRect().top))).size===1; }));
   check('reminder has only a 확인 button', (await p.$$('.alert .al-acts .btn')).length === 1 && /확인/.test(await p.textContent('.alert .al-acts')));
   await p.screenshot({ path: path.join(out, 'reminder-60.png') });
   await p.click('[data-act="al-ok"]'); await p.waitForTimeout(200);

@@ -3,15 +3,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: bento of frosted widgets over a soft aurora. Header (greeting + clock) / capture / bento (stats, flow, tasks, mail). Floating pill nav. Sunrise gradient = Shine. */
+/* Layout: bento of frosted widgets on a plain background, one solid accent colour. Header (greeting + clock) / capture / bento (stats, flow, tasks, mail). Floating pill nav. Sunrise gradient = Shine. */
 :root{
   --bg:#F1F2F6; --ink:#15161C; --muted:#696C7B; --glass:rgba(255,255,255,.68); --glass-strong:rgba(255,255,255,.9);
   --stroke:rgba(255,255,255,.95); --line:rgba(21,22,40,.08); --line-2:rgba(21,22,40,.14); --fill:rgba(21,22,40,.05);
-  --sun1:#FFB547; --sun2:#FF6A3D; --sun3:#FF4D8D; --accent:#FF5F45;
+  --accent:#F0562E; --sun1:var(--accent); --sun2:var(--accent); --sun3:var(--accent);
   --work:#3B6CFF; --work-bg:rgba(59,108,255,.12); --life:#0B9E70; --life-bg:rgba(11,158,112,.13); --danger:#E5484D; --focus:#3B6CFF;
   --blob1:#FFD2B3; --blob2:#DCD4FF; --blob3:#C5F0DD;
   --shadow:0 1px 1px rgba(21,22,40,.03),0 14px 36px -16px rgba(21,22,40,.20);
-  --grad:linear-gradient(120deg,var(--sun1),var(--sun2) 52%,var(--sun3));
+  --grad:var(--accent);
   --font:"Geist","IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --hour:54px; --solid:#FFFFFF;
 }
@@ -19,17 +19,16 @@
   --bg:#0A0B0F; --ink:#F2F2F6; --muted:#9A9DAE; --glass:rgba(27,28,38,.62); --glass-strong:rgba(31,32,44,.92);
   --stroke:rgba(255,255,255,.07); --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.14); --fill:rgba(255,255,255,.06);
   --work:#7E9CFF; --work-bg:rgba(126,156,255,.17); --life:#3FD8A6; --life-bg:rgba(63,216,166,.15); --danger:#FF6B70; --focus:#7E9CFF;
-  --blob1:#4A2213; --blob2:#261D5C; --blob3:#0B3527; --shadow:none; --solid:#1D1E28; color-scheme:dark}}
+  --accent:#FF7350; --shadow:none; --solid:#1D1E28; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0A0B0F; --ink:#F2F2F6; --muted:#9A9DAE; --glass:rgba(27,28,38,.62); --glass-strong:rgba(31,32,44,.92);
   --stroke:rgba(255,255,255,.07); --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.14); --fill:rgba(255,255,255,.06);
   --work:#7E9CFF; --work-bg:rgba(126,156,255,.17); --life:#3FD8A6; --life-bg:rgba(63,216,166,.15); --danger:#FF6B70; --focus:#7E9CFF;
-  --blob1:#4A2213; --blob2:#261D5C; --blob3:#0B3527; --shadow:none; --solid:#1D1E28; color-scheme:dark}
+  --accent:#FF7350; --shadow:none; --solid:#1D1E28; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;margin:0;-webkit-font-smoothing:antialiased}
-.aura{position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(42% 38% at 6% 0%,var(--blob1),transparent 72%),radial-gradient(38% 34% at 96% 6%,var(--blob2),transparent 72%),radial-gradient(46% 40% at 62% 104%,var(--blob3),transparent 72%)}
+.aura{display:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -42,7 +41,7 @@ button{cursor:pointer}
 /* header */
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:10px}
-.brand i{width:22px;height:22px;border-radius:7px;background:var(--grad);display:grid;place-items:center;box-shadow:0 4px 14px -4px var(--sun2)}
+.brand i{width:22px;height:22px;border-radius:7px;background:var(--grad);display:grid;place-items:center;box-shadow:none}
 .brand i svg{color:#fff}
 .hello h1{margin:0;font-size:34px;line-height:1.15;font-weight:650;letter-spacing:-.035em;text-wrap:balance}
 .hello p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
@@ -81,7 +80,7 @@ button{cursor:pointer}
 .cap-row textarea{flex:1;min-width:0;border:0;background:var(--fill);border-radius:20px;padding:14px;min-height:150px;resize:vertical;font-size:15px}
 .btn{border:1px solid var(--line-2);background:var(--glass-strong);border-radius:14px;padding:8px 14px;font-weight:500;font-size:13.5px;white-space:nowrap;color:var(--ink)}
 .btn:hover{filter:brightness(.97)}
-.btn.primary{background:var(--grad);color:#fff;border:0;font-weight:600;box-shadow:0 6px 18px -8px var(--sun2)}
+.btn.primary{background:var(--grad);color:#fff;border:0;font-weight:600;box-shadow:none}
 .btn.primary:hover{filter:brightness(1.05)}
 .cap-row > .btn.primary{padding:0 24px;border-radius:20px}
 .btn.danger{color:var(--danger);border-color:var(--danger);background:transparent}
@@ -123,7 +122,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .stat b{font-size:30px;font-weight:650;letter-spacing:-.04em;line-height:1.15;font-variant-numeric:tabular-nums}
 .stat .sub{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat.next b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat.alert b{color:var(--danger)}
+.stat.over b{color:var(--danger)}
 
 .group-label{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin:12px 0 2px;display:flex;gap:6px;align-items:center}
 .group-label.overdue{color:var(--danger)}
@@ -423,7 +422,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 @media (max-width:1099px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:699px){.board{grid-template-columns:minmax(0,1fr)}}
 /* meeting prep */
-.prep{grid-area:prep;background:linear-gradient(120deg,color-mix(in srgb,var(--sun1) 16%,var(--glass)),color-mix(in srgb,var(--sun3) 10%,var(--glass)))}
+.prep{grid-area:prep;background:color-mix(in srgb,var(--accent) 7%,var(--glass))}
 .prep-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .prep-head h2{margin:0;font-size:19px}
 .prep-cd{display:inline-block;font-size:12px;font-weight:650;color:#fff;background:var(--grad);border-radius:999px;padding:2px 10px;margin-bottom:6px;font-variant-numeric:tabular-nums}
@@ -526,7 +525,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
   <section class="capture" aria-label="빠른 입력">
     <div class="cap-row line" id="line-row">
       <div class="field">
-        <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB547"/><stop offset=".55" stop-color="#FF6A3D"/><stop offset="1" stop-color="#FF4D8D"/></linearGradient></defs><path fill="url(#sg)" d="M16 2l3 10.5L30 16l-11 3.5L16 30l-3-10.5L2 16l11-3.5z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true" style="color:var(--accent)"><path fill="currentColor" d="M16 2l3 10.5L30 16l-11 3.5L16 30l-3-10.5L2 16l11-3.5z"/></svg>
         <input id="quick" type="text" autocomplete="off" placeholder="Shine에게 말해보세요" aria-label="한 줄 입력">
       </div>
       <button class="btn mic" id="mic-line" hidden aria-label="음성 입력" title="음성 입력">
@@ -1880,7 +1879,7 @@ function viewToday(){
     <div class="stats">
       <button class="stat next" ${nx ? `data-act="open" data-id="${esc(nx.id)}"` : ''} style="text-align:left;color:inherit;font:inherit"><span class="lbl">다음 일정${nx && nx.date !== t ? ' · ' + fmtDate(nx.date) : ''}</span><b class="num">${nx ? nx.time : '—'}</b><span class="sub">${nx ? esc(nx.title) : '남은 일정이 없어요'}</span></button>
       <div class="stat"><span class="lbl">오늘 마감</span><b class="num">${g.today.length}</b></div>
-      <div class="stat ${g.overdue.length ? 'alert' : ''}"><span class="lbl">지난 마감</span><b class="num">${g.overdue.length}</b></div>
+      <div class="stat ${g.overdue.length ? 'over' : ''}"><span class="lbl">지난 마감</span><b class="num">${g.overdue.length}</b></div>
       <div class="stat"><span class="lbl">챙길 메일</span><b class="num">${mails}</b>${mhigh ? `<span class="sub" style="color:var(--sun2);font-weight:600">중요 ${mhigh}</span>` : ""}</div>
     </div>
     ${prepTile()}
