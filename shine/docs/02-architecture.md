@@ -95,6 +95,14 @@ Shine은 HTML 파일 하나(`app/shine.html`)로 된 claude.ai 아티팩트다. 
 4. Shine은 메일을 보내지 않는다. 발송은 Gmail에서 직접 한다. 저장한 메일은 브리핑에 "초안 저장됨 ✓"으로 표시된다.
 5. 그룹 주소(sales@ 등)로 받은 메일은 실제 보낸 사람이 가려질 수 있어 받는 사람 확인 안내를 띄운다.
 
+## 연결 관리
+
+- 모든 커넥터 호출은 `callMcp`를 거친다. 성공·실패를 커넥터별로 기록해, 로그인 만료(`needs_reauth`), 연결 안 됨(`server_not_connected`), Shine에서 꺼짐(`not_in_manifest`) 같은 상태를 화면에 보여준다.
+- [연결] 버튼(오른쪽 위): Gmail, Google 캘린더, Slack, Shine AI의 상태와 버튼. 상태는 `mcp.listTools()`의 `authStatus`와 권한 상태(`permissions.state`)를 함께 본다.
+- [다시 연결]: claude.ai 커넥터 화면(https://claude.ai/customize/connectors)을 새 탭으로 연다. Google·Slack 로그인은 거기서 한다. Shine으로 돌아오면(화면이 다시 보이면) 멈춘 캘린더 동기화와 메일 감시를 다시 시작한다.
+- [허용]: Shine에서 꺼진 커넥터나 Shine AI를 권한 요청으로 다시 켠다. 이미 거절된 경우 권한 설정 창을 연다.
+- 한계: Shine은 claude.ai 안에서 돌아서 Google·Slack 로그인 창을 페이지 안에 직접 띄울 수 없다. Slack은 커넥터 로그인이 끝난 뒤 새 대화에서 Shine에 추가해야 한다.
+
 ## 새 메시지 알림창
 
 - 30초 감시에서 Shine AI가 "확인이 필요하다"고 판단한 새 메일이 생기면, 화면 상단에 큰 알림창을 띄운다. 전체 재분석(1시간 주기)으로 들어온 메일은 알림을 띄우지 않는다.

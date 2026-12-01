@@ -376,6 +376,21 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .al-acts .btn.ghost{background:transparent}
 .al-acts.one{grid-template-columns:minmax(0,1fr)}
 .al-lead{font-size:26px;font-weight:700;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.2}
+/* connections */
+.top-btns{display:flex;gap:6px;align-items:center}
+.conn-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);border:0;background:var(--fill);border-radius:999px;padding:4px 10px 4px 8px}
+.conn-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--muted)}
+.conn-dot.ok{background:var(--life)} .conn-dot.warn{background:var(--sun1)} .conn-dot.bad{background:var(--danger)} .conn-dot.off{background:var(--line-2)}
+.conn-list{display:flex;flex-direction:column}
+.conn-row{display:flex;gap:12px;align-items:center;padding:12px 2px;border-top:1px solid var(--line)}
+.conn-row:first-child{border-top:0}
+.conn-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.conn-main b{font-weight:600}
+.conn-st.ok{color:var(--life);font-weight:600} .conn-st.warn{color:var(--sun2);font-weight:600} .conn-st.bad{color:var(--danger);font-weight:600}
+.conn-acts{display:flex;gap:6px;flex:none}
+.conn-warn{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:18px;padding:10px 10px 10px 16px;font-size:13.5px;background:color-mix(in srgb,var(--danger) 12%,var(--glass));border:1px solid color-mix(in srgb,var(--danger) 35%,transparent)}
+#conn-warn:empty{display:none}
+@media (max-width:699px){.conn-row{flex-wrap:wrap}.conn-acts{width:100%;justify-content:flex-end}.top-btns .live span{display:none}}
 /* meeting prep */
 .prep{grid-area:prep;background:linear-gradient(120deg,color-mix(in srgb,var(--sun1) 16%,var(--glass)),color-mix(in srgb,var(--sun3) 10%,var(--glass)))}
 .prep-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -467,7 +482,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
     </div>
     <div class="top-r">
       <div class="clock"><span id="clock-t" class="num">--:--</span><span id="clock-ap"></span></div>
-      <button class="live wait" id="live" data-act="sync-now" title="눌러서 지금 새로 고침"><i></i><span id="live-t">연결 중</span></button>
+      <span class="top-btns"><button class="live wait" id="live" data-act="sync-now" title="눌러서 지금 새로 고침"><i></i><span id="live-t">연결 중</span></button><button class="conn-btn" id="conn-btn" data-act="conn-open" title="Gmail · 캘린더 · Slack 연결 관리"><span class="conn-dot ok" id="conn-dot"></span>연결</button></span>
       <div class="dateline" id="today-label"></div>
       <div class="seg" role="group" aria-label="업무 개인 필터" id="filter">
         <button data-filter="all" aria-pressed="true">전체</button>
@@ -507,6 +522,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
     <div class="status" id="status" role="status"></div>
     <div class="preview" id="preview"></div>
   </section>
+  <div id="conn-warn"></div>
   <div id="banner"></div>
   <main id="view"></main>
 </div>
@@ -951,7 +967,7 @@ async function createGcal(id, it, attendees, meet){
     addGoogleMeetUrl: !!meet, description: 'Shine에서 생성' + (it.tz ? `\n${tzNote(it)}` : '') + (it.notes ? '\n\n' + it.notes : '') };
   if (attendees.length) input.attendees = attendees.map(email => ({ email }));
   try {
-    const r = await mcp.callTool('Google Calendar', 'create_event', input, { cache: false });
+    const r = await callMcp('Google Calendar', 'create_event', input, { cache: false });
     const js = JSON.stringify(r.payload ?? r.content ?? '');
     const meetUrl = (js.match(/https:\/\/meet\.google\.com\/[a-z0-9-]+/i) || [])[0] || null;
     const link = (js.match(/https:\/\/www\.google\.com\/calendar\/event\?eid=[^"\\\s]+/) || [])[0] || null;
@@ -977,7 +993,74 @@ function slimThread(t){
     unread: (m.labelIds || []).includes('UNREAD'), url: t.viewUrl || m.viewUrl || '' };
 }
 const INBOX_Q = 'in:inbox newer_than:4d -category:promotions -category:social';
-const gmailThreads = (q, n) => mcp.callTool('Gmail', 'search_threads', { query: q, pageSize: n || 30, view: 'THREAD_VIEW_SUMMARY' }, { cache: false }).then(r => ((r.payload || {}).threads || []).map(slimThread));
+/* ---------- connections ---------- */
+const CONNECTORS_URL = 'https://claude.ai/customize/connectors';
+const CONN_FATAL = ['needs_reauth', 'server_not_connected', 'not_in_manifest', 'selection_required', 'blocked_by_policy', 'server_not_found'];
+S.conn = {};
+function callMcp(server, tool, input, opts){
+  if (!mcp) return Promise.reject({ code: 'capability_disabled', server });
+  return mcp.callTool(server, tool, input, opts).then(r => { const was = S.conn[server]; S.conn[server] = { ok: Date.now() }; if (was && was.err) render(); return r; },
+    e => { const c = e && e.code; if (c && c !== 'cancelled') { const was = (S.conn[server] || {}).err; S.conn[server] = { ...(S.conn[server] || {}), err: c, at: Date.now() }; if (was !== c) render(); } throw e; });
+}
+const CONN_LIST = [
+  { key: 'Gmail', name: 'Gmail', what: '메일 브리핑, 새 메일 알림, 답장 초안', login: 'Google 계정으로 로그인' },
+  { key: 'Google Calendar', name: 'Google 캘린더', what: '일정 표시, 미팅 리마인더, 미팅 만들기', login: 'Google 계정으로 로그인' },
+  { key: 'Slack', name: 'Slack', what: '새 메시지 알림 (연결 후 추가 예정)', login: 'Slack 워크스페이스로 로그인', future: true },
+];
+let connInfo = null;
+async function refreshConn(){
+  const info = { servers: {}, perms: {}, at: Date.now() };
+  try { if (mcp) { const r = await mcp.listTools(); (r.servers || []).forEach(x => { info.servers[x.server] = x.authStatus; }); } } catch {}
+  try { const pm = window.claude && window.claude.use ? await window.claude.use('permissions') : null; if (pm) { const st = await pm.state(); info.perms = st || {}; } } catch {}
+  connInfo = info; if (openId === 'conn') renderDialog(); render();
+}
+function connState(c){
+  if (c.future) return { k: 'off', label: '연결 안 됨', note: 'Slack 로그인을 마친 뒤, Shine에 Slack 알림을 추가할 수 있어요.' };
+  if (!mcp) return { k: 'off', label: '이 화면에서는 사용 불가', note: 'claude.ai에서 Shine을 열어주세요.' };
+  const err = (S.conn[c.key] || {}).err, auth = connInfo ? connInfo.servers[c.key] : undefined, perm = connInfo ? connInfo.perms['mcp:' + c.key] : undefined;
+  if (err === 'needs_reauth' || auth === 'needs_reauth') return { k: 'bad', label: '다시 로그인 필요', note: '로그인이 만료됐어요. 다시 연결을 눌러 로그인해주세요.' };
+  if (err === 'server_not_connected' || err === 'server_not_found' || (connInfo && auth === undefined && Object.keys(connInfo.servers).length)) return { k: 'bad', label: '연결 안 됨', note: '커넥터가 연결되어 있지 않아요. 다시 연결에서 로그인해주세요.' };
+  if (err === 'selection_required') return { k: 'warn', label: '계정 선택 필요', note: '여러 계정이 연결돼 있어요. 화면 안내에서 사용할 계정을 골라주세요.' };
+  if (perm === 'denied' || err === 'not_in_manifest') return { k: 'warn', label: 'Shine에서 꺼짐', note: '이 커넥터를 Shine에서 쓰지 않도록 설정돼 있어요. 허용을 눌러주세요.' };
+  if (err === 'blocked_by_policy') return { k: 'bad', label: '조직 정책으로 차단', note: '조직 관리자 설정으로 막혀 있어요.' };
+  if (perm === 'prompt') return { k: 'warn', label: '허용 필요', note: '처음 사용할 때 허용을 물어봐요. 지금 허용할 수 있어요.' };
+  const ok = (S.conn[c.key] || {}).ok;
+  return { k: 'ok', label: '연결됨', note: ok ? `마지막 확인 ${pad(new Date(ok).getHours())}:${pad(new Date(ok).getMinutes())}` : '' };
+}
+function connProblems(){ return CONN_LIST.filter(c => !c.future && mcp && ['bad', 'warn'].includes(connState(c).k) && ((S.conn[c.key] || {}).err || (connInfo && connInfo.servers[c.key] === 'needs_reauth'))); }
+function resumeConn(){
+  gcalStopped = false; pollStopped = false; S.mailErr = ''; S.gcal.err = '';
+  Object.keys(S.conn).forEach(k => { if (S.conn[k].err && !CONN_FATAL.includes(S.conn[k].err)) delete S.conn[k].err; });
+  syncGcal(); setTimeout(pollMail, 300); refreshConn();
+}
+function renderConnDialog(){
+  const root = $('#dlg-root');
+  const ai = connInfo ? connInfo.perms.sample : undefined;
+  const rows = CONN_LIST.map(c => { const st = connState(c);
+    return `<div class="conn-row"><span class="conn-dot ${st.k}"></span>
+      <div class="conn-main"><b>${esc(c.name)}</b><span class="meta"><span class="conn-st ${st.k}">${esc(st.label)}</span><span>${esc(c.what)}</span></span>${st.note ? `<span class="raw">${esc(st.note)}</span>` : ''}</div>
+      <div class="conn-acts">${st.k === 'warn' && !c.future ? `<button class="btn sm" data-act="conn-allow" data-key="${esc(c.key)}">허용</button>` : ''}
+        <a class="btn sm ${st.k === 'ok' ? '' : 'primary'}" href="${CONNECTORS_URL}" target="_blank" rel="noopener" data-act="conn-login" title="${esc(c.login)}">${st.k === 'ok' ? '로그인 관리' : c.future ? 'Slack 연결하기' : '다시 연결'}</a></div></div>`; }).join('');
+  root.innerHTML = `<div class="overlay" data-act="dlg-bg"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-h">
+    <h3 id="dlg-h">연결 관리</h3>
+    <p class="raw" style="margin:0">로그인은 claude.ai 커넥터 화면에서 해요. [다시 연결]을 눌러 Google 또는 Slack에 로그인한 뒤 Shine으로 돌아오면 자동으로 다시 연결해요.</p>
+    <div class="conn-list">${rows}
+      <div class="conn-row"><span class="conn-dot ${sample ? (ai === 'denied' ? 'warn' : 'ok') : 'off'}"></span><div class="conn-main"><b>Shine AI</b><span class="meta"><span>해석, 메일 분석, 초안, 브리핑</span></span>${ai === 'denied' ? '<span class="raw">Shine AI가 꺼져 있어요. 허용을 눌러주세요.</span>' : ''}</div>
+        <div class="conn-acts">${ai === 'denied' || ai === 'prompt' ? '<button class="btn sm" data-act="conn-allow" data-key="sample">허용</button>' : ''}</div></div>
+    </div>
+    <div class="dlg-actions"><span class="left"><button class="btn" data-act="conn-perms">권한 설정 열기</button></span><button class="btn" data-act="conn-retry">지금 다시 연결 시도</button><button class="btn primary" data-act="dlg-close">닫기</button></div>
+  </div></div>`;
+}
+async function connAllow(key){
+  try {
+    const pm = await window.claude.use('permissions'); if (!pm) return;
+    const name = key === 'sample' ? 'sample' : 'mcp:' + key;
+    const st = await pm.state(name);
+    if (st === 'denied') { try { await pm.manage(); } catch {} } else { await pm.request([name]); }
+  } catch {}
+  resumeConn();
+}
+const gmailThreads = (q, n) => callMcp('Gmail', 'search_threads', { query: q, pageSize: n || 30, view: 'THREAD_VIEW_SUMMARY' }, { cache: false }).then(r => ((r.payload || {}).threads || []).map(slimThread));
 async function analyzeThreads(inbox, waiting, me){
   const pool = [...inbox, ...waiting];
   if (!pool.length) return [];
@@ -1159,7 +1242,7 @@ async function syncGcal(){
     do {
       const inp = { startTime: from + 'T00:00:00', endTime: to + 'T00:00:00', orderBy: 'startTime', pageSize: 250 };
       if (tok) inp.pageToken = tok;
-      const r = await mcp.callTool('Google Calendar', 'list_events', inp, { cache: false });
+      const r = await callMcp('Google Calendar', 'list_events', inp, { cache: false });
       const pl = r.payload || {}; all = all.concat(pl.events || []); tok = pl.nextPageToken; n++;
     } while (tok && n < 5);
     const events = all.flatMap(mapGcal), sig = JSON.stringify(events);
@@ -1357,7 +1440,7 @@ async function loadEntity(e){
   const t0 = addDays(today0(), -365), t1 = addDays(today0(), 90);
   await Promise.all([
     (async () => { try { res.mails = await gmailThreads(ids.length ? `{${ids.flatMap(x => [`from:${x}`, `to:${x}`]).join(' ')}} newer_than:365d` : `"${e.name.replace(/"/g, '')}" newer_than:365d`, 20); } catch (err) { res.errs.push(mcpErr(err, 'Gmail') || '메일을 불러오지 못했어요.'); } })(),
-    (async () => { try { const r = await mcp.callTool('Google Calendar', 'list_events', { fullText: ids[0] || e.name, startTime: ymd(t0) + 'T00:00:00', endTime: ymd(t1) + 'T00:00:00', orderBy: 'startTime', pageSize: 100 }, { cache: false });
+    (async () => { try { const r = await callMcp('Google Calendar', 'list_events', { fullText: ids[0] || e.name, startTime: ymd(t0) + 'T00:00:00', endTime: ymd(t1) + 'T00:00:00', orderBy: 'startTime', pageSize: 100 }, { cache: false });
       res.events = ((r.payload || {}).events || []).flatMap(mapGcal); } catch (err) { res.errs.push(mcpErr(err, 'Google Calendar') || '캘린더를 불러오지 못했어요.'); } })(),
   ]);
   S.ent[e.key] = { ...(S.ent[e.key] || {}), ...res, loading: false }; render();
@@ -1719,7 +1802,7 @@ async function startDraft(tid){
   const r = (S.mail.results || []).find(x => x.id === tid); if (!r || !mcp || !sample) return;
   openId = 'd:' + tid; dlgDirty = false; S.draft = { tid, r, loading: true }; renderDialog();
   try {
-    const th = (await mcp.callTool('Gmail', 'get_thread', { threadId: tid, messageFormat: 'PLAIN_TEXT' }, { cache: false })).payload || {};
+    const th = (await callMcp('Gmail', 'get_thread', { threadId: tid, messageFormat: 'PLAIN_TEXT' }, { cache: false })).payload || {};
     const msgs = (th.messages || []).slice(-6); if (!msgs.length) throw { code: 'empty' };
     const me = (S.mail.me || '').toLowerCase(), isMe = m => !!me && String(m.sender || '').toLowerCase() === me;
     const nameOf = m => decodeHtml(((m.addressDisplayNames || [])[0] || {}).displayName || '') || m.sender || '';
@@ -1760,7 +1843,7 @@ async function saveDraft(){
   Object.assign(D, { to: to.join(', '), subject, body, saving: true, err: '' }); dlgDirty = false; renderDialog();
   try {
     const input = { to, subject, body, includeSignature: true }; if (D.replyTo) input.replyToMessageId = D.replyTo;
-    const res = await mcp.callTool('Gmail', 'create_draft', input, { cache: false });
+    const res = await callMcp('Gmail', 'create_draft', input, { cache: false });
     const js = JSON.stringify(res.payload ?? res.content ?? '');
     D.saved = { url: (js.match(/https:\/\/mail\.google\.com[^"\\]+/) || [])[0] || D.r.url || '' };
     await Store.saveMail({ results: (S.mail.results || []).map(x => x.id === D.tid ? { ...x, drafted: true } : x) });
@@ -1808,6 +1891,7 @@ function renderGcalDialog(){
   </div></div>`;
 }
 function renderDialog(){
+  if (openId === 'conn') { renderConnDialog(); return; }
   if (openId && openId.startsWith('g_')) { renderGcalDialog(); return; }
   if (openId && openId.startsWith('d:')) { renderDraftDialog(); return; }
   const root = $('#dlg-root'); const it = S.items.find(x => x.id === openId);
@@ -1897,8 +1981,11 @@ function render(){
   const view = $('#view');
   if (S.storeMode === 'loading') { view.innerHTML = '<div class="panel"><div class="empty">일정과 할 일을 불러오는 중이에요…</div></div>'; return; }
   view.innerHTML = S.tab === 'people' ? viewPeople() : S.tab === 'tasks' ? viewTasks() : S.tab === 'notes' ? viewNotes() : S.tab === 'archive' ? viewArchive() : viewToday();
-  if (openId) { if (openId.startsWith('g_')) renderDialog(); else if (openId.startsWith('d:')) { if (!dlgDirty) renderDialog(); } else if (!S.items.find(x => x.id === openId)) closeDialog(); else if (!dlgDirty) renderDialog(); }
+  if (openId) { if (openId === 'conn') renderDialog(); else if (openId.startsWith('g_')) renderDialog(); else if (openId.startsWith('d:')) { if (!dlgDirty) renderDialog(); } else if (!S.items.find(x => x.id === openId)) closeDialog(); else if (!dlgDirty) renderDialog(); }
   tick(); if (typeof liveText === 'function') liveText(); checkAlerts(); checkMeetingReminders();
+  const probs = connProblems(), cw = $('#conn-warn');
+  if (cw) cw.innerHTML = probs.length ? `<div class="conn-warn"><span>${probs.map(c => `<b>${esc(c.name)}</b> ${esc(connState(c).label)}`).join(' · ')}</span><span style="display:flex;gap:6px"><a class="btn sm primary" href="${CONNECTORS_URL}" target="_blank" rel="noopener" data-act="conn-login">다시 연결</a><button class="btn sm" data-act="conn-open">자세히</button></span></div>` : '';
+  const cd = $('#conn-dot'); if (cd) cd.className = 'conn-dot ' + (probs.length ? 'bad' : (!mcp ? 'off' : 'ok'));
 }
 
 /* ---------- events ---------- */
@@ -1911,6 +1998,11 @@ document.addEventListener('click', async e => {
   switch (act) {
     case 'open': dlgDirty = false; openId = id; confirmDel = false; S.gcConfirm = false; S.gcErr = ''; S.gcDraft = null; renderDialog(); setTimeout(() => { const f = document.getElementById('f-title'); f && f.focus(); }, 0); break;
     case 'toggle': toggleDone(id); break;
+    case 'conn-open': openId = 'conn'; refreshConn(); renderDialog(); break;
+    case 'conn-login': S.connAway = Date.now(); break;
+    case 'conn-allow': connAllow(el.dataset.key); break;
+    case 'conn-retry': resumeConn(); setStatus('연결을 다시 시도했어요.'); break;
+    case 'conn-perms': (async () => { try { const pm = await window.claude.use('permissions'); if (pm) await pm.manage(); } catch { setStatus('이 화면에서는 권한 설정을 열 수 없어요. 페이지 메뉴의 권한에서 바꿔주세요.', true); } resumeConn(); })(); break;
     case 'al-ok': closeAlert('ok'); break;
     case 'al-view': closeAlert('view'); break;
     case 'al-ignore': closeAlert('ignore'); break;
@@ -2161,7 +2253,7 @@ function refreshNow(manual){
   if (S.mailLoaded && mcp && sample && (manual ? false : mailStale())) checkMail(true);
 }
 setInterval(() => { if (document.visibilityState === 'visible') syncGcal(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncGcal(); refreshNow(false); pollDelay = POLL_MS; schedulePoll(); setTimeout(pollMail, 500); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (S.connAway) { S.connAway = 0; resumeConn(); } syncGcal(); refreshNow(false); pollDelay = POLL_MS; schedulePoll(); setTimeout(pollMail, 500); } });
 window.addEventListener('focus', () => refreshNow(false));
 window.addEventListener('online', () => { liveText(); refreshNow(false); });
 window.addEventListener('offline', liveText);
@@ -2172,7 +2264,7 @@ Store.init();
 (async () => {
   const cl = window.claude; if (!cl || !cl.use) { S.aiReady = false; return; }
   const [s, d, m] = await Promise.all([cl.use('sample'), cl.use('dictation'), cl.use('mcp')]);
-  sample = s; S.aiReady = !!s; mcp = m; syncGcal();
+  sample = s; S.aiReady = !!s; mcp = m; syncGcal(); refreshConn();
   if (d) { dictation = d; wireDictation(); }
   render(); maybeAutoMail(); schedulePoll();
 })();
