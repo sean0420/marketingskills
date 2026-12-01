@@ -391,6 +391,37 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .conn-warn{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:18px;padding:10px 10px 10px 16px;font-size:13.5px;background:color-mix(in srgb,var(--danger) 12%,var(--glass));border:1px solid color-mix(in srgb,var(--danger) 35%,transparent)}
 #conn-warn:empty{display:none}
 @media (max-width:699px){.conn-row{flex-wrap:wrap}.conn-acts{width:100%;justify-content:flex-end}.top-btns .live span{display:none}}
+/* sales */
+.sales{display:flex;flex-direction:column;gap:16px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.col{background:var(--fill);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.col h3{margin:0 4px 2px;font-size:14px;display:flex;justify-content:space-between}
+.deal{background:var(--glass-strong);border:1px solid var(--stroke);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.deal.quiet{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--danger) 55%,transparent)}
+.deal-main{border:0;background:transparent;text-align:left;padding:12px 12px 6px;display:flex;flex-direction:column;gap:4px;color:var(--ink);min-width:0}
+.deal-main b{font-size:15px}
+.deal-t{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.deal-svc{display:flex;flex-wrap:wrap;gap:4px}
+.deal-svc i{font-style:normal;font-size:11px;background:var(--fill);border-radius:6px;padding:1px 6px;color:var(--muted)}
+.deal-next{font-size:12.5px;font-weight:550}
+.deal-next.late,.meta .late{color:var(--danger)}
+.deal-move{display:flex;justify-content:space-between;padding:0 8px 8px}
+.quiet-row{display:flex;flex-wrap:wrap;gap:6px}
+.quiet-chip{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--danger) 10%,var(--fill));border-radius:12px;padding:3px 4px 3px 10px}
+.quiet-chip > button:first-child{border:0;background:transparent;color:var(--ink);font-weight:550;font-size:13px}
+.closed summary{cursor:pointer;font-weight:600}
+.closed-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.ent-deals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.svc-pick > div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.svc input{position:absolute;opacity:0;pointer-events:none}
+.svc span{display:inline-block;font-size:13px;border:1px solid var(--line-2);border-radius:10px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+.svc input:checked + span{background:var(--grad);color:#fff;border-color:transparent}
+.svc input:focus-visible + span{outline:2px solid var(--focus)}
+.switch{width:52px;height:30px;border-radius:999px;border:0;background:var(--line-2);position:relative;flex:none;padding:0}
+.switch span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .18s}
+.switch[aria-checked="true"]{background:var(--grad)} .switch[aria-checked="true"] span{left:25px}
+@media (max-width:1099px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:699px){.board{grid-template-columns:minmax(0,1fr)}}
 /* meeting prep */
 .prep{grid-area:prep;background:linear-gradient(120deg,color-mix(in srgb,var(--sun1) 16%,var(--glass)),color-mix(in srgb,var(--sun3) 10%,var(--glass)))}
 .prep-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -453,7 +484,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
   .mcell .chip{font-size:0;padding:0;height:5px;border-radius:3px;pointer-events:none}
   .mcell .chip .tm{display:none}
   .month .wd{padding:2px 0 4px;text-align:center}
-  .tabs a{padding:9px 12px;font-size:13px}
+  .tabs a{padding:9px 10px;font-size:12.5px}
   .banner{padding:6px 6px 6px 12px;font-size:12.5px;flex-wrap:nowrap}
   .pv{padding:8px 10px}
   .pv-fields .t{flex-basis:100%}
@@ -482,7 +513,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
     </div>
     <div class="top-r">
       <div class="clock"><span id="clock-t" class="num">--:--</span><span id="clock-ap"></span></div>
-      <span class="top-btns"><button class="live wait" id="live" data-act="sync-now" title="눌러서 지금 새로 고침"><i></i><span id="live-t">연결 중</span></button><button class="conn-btn" id="conn-btn" data-act="conn-open" title="Gmail · 캘린더 · Slack 연결 관리"><span class="conn-dot ok" id="conn-dot"></span>연결</button></span>
+      <span class="top-btns"><button class="live wait" id="live" data-act="sync-now" title="눌러서 지금 새로 고침"><i></i><span id="live-t">연결 중</span></button><button class="conn-btn" id="conn-btn" data-act="conn-open" title="Gmail · 캘린더 · Slack 연결 관리"><span class="conn-dot ok" id="conn-dot"></span>연결</button><button class="conn-btn" data-act="settings-open" title="Shine 설정" aria-label="설정"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button></span>
       <div class="dateline" id="today-label"></div>
       <div class="seg" role="group" aria-label="업무 개인 필터" id="filter">
         <button data-filter="all" aria-pressed="true">전체</button>
@@ -530,6 +561,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
   <a href="#today" data-tab="today">오늘</a>
   <a href="#tasks" data-tab="tasks">할 일<span class="count num" id="cnt-tasks"></span></a>
   <a href="#notes" data-tab="notes">메모<span class="count num" id="cnt-notes"></span></a>
+  <a href="#sales" data-tab="sales" id="tab-sales" hidden>영업</a>
   <a href="#people" data-tab="people">사람</a>
   <a href="#archive" data-tab="archive">보관함<span class="count num" id="cnt-arch"></span></a>
 </nav>
@@ -599,6 +631,7 @@ const S = {
   flowMode: ls.get('hub.flowMode', 'day'), flowDate: today0(),
   sync: { state: 'wait', at: null },
   gcal: { events: [], from: null, to: null, at: null, err: '' },
+  deals: [], settings: { sales: false },
   mailLoaded: false, mailBusy: false, mailErr: '', mailMore: false, gcConfirm: false, gcBusy: false, gcErr: '',
 };
 let sample = null, dictation = null, mcp = null, autoMailTried = false;
@@ -633,6 +666,8 @@ const Store = {
       setBanner('저장소 연결이 끊겼어요 (' + esc(err.code) + '). 페이지를 다시 열어주세요.');
     });
     watchMorning();
+    db.collection('deals').onSnapshot(snap => { S.deals = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, () => {});
+    db.doc('settings/main').onSnapshot(snap => { S.settings = { ...S.settings, ...(snap.exists ? snap.data() : {}) }; render(); if (S.settings.sales) refreshTouches(); }, () => {});
     db.doc('mail/latest').onSnapshot(snap => {
       S.mail = { ...S.mail, ...(snap.exists ? snap.data() : {}) };
       if (!snap.metadata.fromCache) { S.mailLoaded = true; maybeAutoMail(); }
@@ -646,6 +681,7 @@ const Store = {
   },
   local(){
     this.db = null; S.storeMode = 'local';
+    S.deals = ls.get('hub.deals', []); S.settings = { ...S.settings, ...ls.get('hub.settings', {}) };
     S.all = ls.get('hub.items', []); splitItems(); purgeArchive(); S.sync = { state: 'local', at: new Date() };
     S.mail = { ...S.mail, ...ls.get('hub.mail', {}) }; S.mailLoaded = true;
     render(); maybeAutoMail();
@@ -664,6 +700,25 @@ const Store = {
   async remove(id){
     if (this.db) return this.db.doc('items/' + id).delete();
     S.all = S.all.filter(x => x.id !== id); this.saveLocal();
+  },
+  async dealAdd(data){
+    data = { ...data, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    if (this.db) { const ref = await this.db.collection('deals').add(data); return ref.id; }
+    const id = 'd' + Date.now().toString(36); S.deals.push({ id, ...data }); ls.set('hub.deals', S.deals); render(); return id;
+  },
+  async dealUpdate(id, patch){
+    patch = { ...patch, updatedAt: new Date().toISOString() };
+    if (this.db) return this.db.doc('deals/' + id).update(patch);
+    const d = S.deals.find(x => x.id === id); if (d) Object.assign(d, patch); ls.set('hub.deals', S.deals); render();
+  },
+  async dealRemove(id){
+    if (this.db) return this.db.doc('deals/' + id).delete();
+    S.deals = S.deals.filter(x => x.id !== id); ls.set('hub.deals', S.deals); render();
+  },
+  async saveSettings(patch){
+    S.settings = { ...S.settings, ...patch };
+    if (this.db) await this.db.doc('settings/main').set(S.settings); else ls.set('hub.settings', S.settings);
+    render();
   },
   archive(id){ return this.update(id, { deletedAt: new Date().toISOString() }); },
   unarchive(id){ return this.update(id, { deletedAt: null }); }
@@ -1098,7 +1153,7 @@ ${waiting.map(fmt).join('\n') || '없음'}`;
     return {
     id: t.id, kind: ['reply','followup','deadline'].includes(r.kind) ? r.kind : 'reply', priority, tag,
     why: String(r.why || '').slice(0, 200), action: String(r.action || t.subject).slice(0, 120), due,
-    area: r.area === 'personal' ? 'personal' : 'work', subject: t.subject, from: t.name || t.from, url: t.url }; });
+    area: r.area === 'personal' ? 'personal' : 'work', subject: t.subject, from: t.name || t.from, email: t.from, thread: t.id, url: t.url }; });
 }
 const sortMail = list => list.sort((a,b) => PRI[a.priority || 'normal'] - PRI[b.priority || 'normal'] || (b.addedAt || '').localeCompare(a.addedAt || ''));
 const trimSeen = o => { const k = Object.keys(o); return k.length > 400 ? Object.fromEntries(k.slice(-400).map(x => [x, o[x]])) : o; };
@@ -1175,7 +1230,7 @@ function mailPanel(){
   const grp = { high: res.filter(r => r.priority === 'high'), normal: res.filter(r => !r.priority || r.priority === 'normal'), low: res.filter(r => r.priority === 'low') };
   const mrow = r => `<div class="mrow mp-${r.priority || 'normal'}"><span class="mtag ${r.priority === 'high' ? 'high' : r.priority === 'low' ? 'lo' : ''}">${esc(MAIL_TAGS[r.tag] || KIND[r.kind] || '메일')}</span>
       <div class="mrow-main"><b>${r.isNew && r.addedAt && Date.now() - Date.parse(r.addedAt) < 30 * 60000 ? '<span class="prio" style="margin-right:6px;vertical-align:1px">NEW</span>' : ''}${esc(r.subject)}</b><span class="meta">${entLink('p:' + String(r.from || '').trim().toLowerCase(), r.from)}<span>${KIND[r.kind] || ''}</span>${r.due ? `<span class="num ${r.due <= ymd(today0()) ? 'late' : ''}">${fmtDate(r.due)}까지</span>` : ''}${r.area === 'personal' ? '<span>개인</span>' : ''}</span><span class="meta">${esc(r.why)}</span></div>
-      <div class="mrow-act">${mcp && sample ? `<button class="btn sm ${r.drafted ? '' : 'primary'}" data-act="mail-draft" data-tid="${esc(r.id)}">${r.drafted ? '초안 저장됨 ✓' : '답장 초안'}</button>` : ''}<button class="btn sm" data-act="mail-task" data-tid="${esc(r.id)}">할 일로</button>${r.url ? `<a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">열기</a>` : ''}<button class="btn sm" data-act="mail-skip" data-tid="${esc(r.id)}" aria-label="넘기기">✕</button></div></div>`;
+      <div class="mrow-act">${S.settings.sales && r.tag === 'quote' && !dealForMail(r) ? `<button class="btn sm primary" data-act="deal-from-mail" data-tid="${esc(r.id)}">딜 만들기</button>` : ''}${mcp && sample ? `<button class="btn sm ${r.drafted ? '' : 'primary'}" data-act="mail-draft" data-tid="${esc(r.id)}">${r.drafted ? '초안 저장됨 ✓' : '답장 초안'}</button>` : ''}<button class="btn sm" data-act="mail-task" data-tid="${esc(r.id)}">할 일로</button>${r.url ? `<a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">열기</a>` : ''}<button class="btn sm" data-act="mail-skip" data-tid="${esc(r.id)}" aria-label="넘기기">✕</button></div></div>`;
   const normalShown = S.mailMore ? grp.normal : grp.normal.slice(0, Math.max(0, 4 - grp.high.length));
   const hidden = grp.normal.length - normalShown.length + (S.mailMore ? 0 : grp.low.length);
   const when = S.mail.checkedAt ? (() => { const d = new Date(S.mail.checkedAt); return `전체 분석 ${pad(d.getHours())}:${pad(d.getMinutes())}`; })() : '아직 확인 전';
@@ -1493,6 +1548,7 @@ function viewPeople(){
         <div style="min-width:0"><h2>${esc(sel.name)}</h2><span class="meta"><span>${sel.type === 'company' ? '회사' : '사람'}</span>${sel.domains.map(d => `<span>${esc(d)}</span>`).join('')}${sel.emails.slice(0, 2).map(x => `<span>${esc(x)}</span>`).join('')}<span>기록 ${tl.length}건</span></span></div>
         <span style="margin-left:auto;display:flex;gap:6px">${sample ? `<button class="btn sm primary" data-act="ent-sum" ${R.sumBusy ? 'disabled' : ''}>${R.sumBusy ? '정리 중…' : 'Shine 관계 요약'}</button>` : ''}${mcp ? `<button class="btn sm" data-act="ent-reload">${R.loading ? '불러오는 중…' : '새로 불러오기'}</button>` : ''}</span></div>
       ${sum ? (sum.error ? `<div class="err-line">${esc(sum.error)}</div>` : `<div class="brief" style="margin-top:12px"><p>${esc(sum.summary)}</p>${sum.open.length ? `<h4>진행 중인 일</h4><ul>${sum.open.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${sum.next.length ? `<h4>다음에 할 일</h4><ul>${sum.next.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`) : ''}
+      ${entDealsHtml(sel)}
       ${(R.errs || []).map(x => `<div class="err-line">${esc(x)}</div>`).join('')}
       ${R.loading ? '<div class="empty">Gmail과 캘린더에서 최근 1년 기록을 찾고 있어요…</div>' : ''}
       <div class="tline">${rows || '<div class="empty">아직 기록이 없어요.</div>'}</div>
@@ -1561,6 +1617,164 @@ async function closeAlert(kind){
     if (kind === 'view' && !a.url) { location.hash = '#today'; }
   }
   setTimeout(showNextAlert, 250);
+}
+/* ---------- sales (optional, Settings → 영업 기능) ---------- */
+const STAGES = [['lead', '리드'], ['meeting', '미팅'], ['quote', '견적'], ['nego', '협상']];
+const CLOSED = [['won', '수주'], ['hold', '보류'], ['lost', '실패']];
+const STAGE_NAME = Object.fromEntries([...STAGES, ...CLOSED]);
+const SERVICES = ['자막', '더빙', '메타데이터', '게임', '웹툰', '문서 번역', 'TMS (E\'nuff)', 'WowSub', 'GloZ LABS'];
+const QUIET_DAYS = 7;
+const isOpenDeal = d => STAGES.some(x => x[0] === d.stage);
+const domainOf = e => (String(e || '').toLowerCase().match(/@([a-z0-9.-]+)/) || [])[1] || '';
+const daysSince = iso => iso ? Math.floor((Date.now() - Date.parse(iso)) / 864e5) : null;
+const money = d => d.value ? (d.currency === 'KRW' ? `₩${Number(d.value).toLocaleString('ko-KR')}` : `$${Number(d.value).toLocaleString('en-US')}`) : '';
+function dealTouch(d){ return [d.lastTouch, d.createdAt].filter(Boolean).sort().pop() || null; }
+function quietDeals(){ return S.deals.filter(isOpenDeal).map(d => ({ d, days: daysSince(dealTouch(d)) })).filter(x => x.days != null && x.days >= QUIET_DAYS).sort((a, b) => b.days - a.days); }
+function dealForMail(r){
+  const dom = domainOf(r.email || r.from);
+  return S.deals.find(d => (d.mailThread && d.mailThread === r.id) || (dom && d.domain === dom && isOpenDeal(d)));
+}
+function guessServices(t){
+  const s = String(t || '').toLowerCase(), out = [];
+  if (/subtit|caption|자막|srt/.test(s)) out.push('자막');
+  if (/dub|voice|더빙|성우/.test(s)) out.push('더빙');
+  if (/metadata|메타/.test(s)) out.push('메타데이터');
+  if (/game|게임|loc kit/.test(s)) out.push('게임');
+  if (/webtoon|웹툰|comic|manga/.test(s)) out.push('웹툰');
+  if (/document|문서|manual|contract translation/.test(s)) out.push('문서 번역');
+  if (/tms|e'?nuff/.test(s)) out.push("TMS (E'nuff)");
+  return out;
+}
+let touchAt = 0, touching = false;
+async function refreshTouches(force){
+  if (!S.settings.sales || touching || (!force && Date.now() - touchAt < 30 * 60000)) return;
+  touching = true; touchAt = Date.now();
+  try {
+    for (const d of S.deals.filter(isOpenDeal)) {
+      const ids = [d.domain, ...(d.contacts || [])].filter(Boolean).slice(0, 3);
+      let best = d.lastTouch || null, thread = d.lastThread || null;
+      (S.gcal.events || []).forEach(ev => { if (ev.date <= ymd(today0()) && ((ev.gev || {}).attendees || []).some(a => ids.some(x => String(a.email).toLowerCase().endsWith(x.includes('@') ? x : '@' + x)))) { const iso = ev.date + 'T12:00:00Z'; if (!best || iso > best) best = iso; } });
+      if (mcp && ids.length) {
+        try { const t = (await gmailThreads(`{${ids.flatMap(x => [`from:${x}`, `to:${x}`]).join(' ')}} newer_than:120d`, 1))[0];
+          if (t && t.date && (!best || t.date > best)) { best = t.date; thread = t.id; } } catch {}
+      }
+      if (best && (best !== d.lastTouch || thread !== d.lastThread)) await Store.dealUpdate(d.id, { lastTouch: best, lastThread: thread || null });
+    }
+  } finally { touching = false; }
+}
+async function syncDealTask(id, d){
+  const na = d.nextAction || {};
+  const task = S.items.find(i => i.dealId === id);
+  if (!na.title) return;
+  const data = { title: `${d.company} · ${na.title}`, date: na.date || null, org: d.company, area: 'work' };
+  if (task) { if (task.title !== data.title || task.date !== data.date) await Store.update(task.id, { ...data, status: isOpenDeal(d) ? task.status : 'done' }); }
+  else if (isOpenDeal(d)) await Store.add({ type: 'task', ...data, time: null, endTime: null, status: 'open', priority: 'normal', people: [], notes: '영업 딜의 다음 행동', source: '영업', raw: '', links: [], dealId: id });
+}
+function salesRadarHtml(){
+  if (!S.settings.sales) return '';
+  const q = quietDeals().slice(0, 4); if (!q.length) return '';
+  return `<div class="group-label">후속 필요 딜 <span class="num">${q.length}</span></div>${q.map(({ d, days }) => `<div class="row"><span class="kind">딜</span>
+    <button class="row-main" data-act="deal-open" data-id="${esc(d.id)}"><span class="title-line"><span class="title">${esc(d.company)}${d.title ? ' · ' + esc(d.title) : ''}</span></span><span class="meta"><span class="late">${days}일째 연락 없음</span><span>${esc(STAGE_NAME[d.stage] || '')}</span>${money(d) ? `<span>${money(d)}</span>` : ''}</span></button>
+    ${d.lastThread && mcp && sample ? `<button class="btn sm" data-act="deal-followup" data-id="${esc(d.id)}">후속 초안</button>` : ''}</div>`).join('')}`;
+}
+function dealCard(d){
+  const days = daysSince(dealTouch(d)), quiet = isOpenDeal(d) && days != null && days >= QUIET_DAYS;
+  const na = d.nextAction || {}, late = na.date && na.date < ymd(today0());
+  const i = STAGES.findIndex(x => x[0] === d.stage);
+  return `<div class="deal ${quiet ? 'quiet' : ''}"><button class="deal-main" data-act="deal-open" data-id="${esc(d.id)}">
+      <b>${esc(d.company)}</b>${d.title ? `<span class="deal-t">${esc(d.title)}</span>` : ''}
+      ${(d.services || []).length ? `<span class="deal-svc">${d.services.map(x => `<i>${esc(x)}</i>`).join('')}</span>` : ''}
+      <span class="meta">${money(d) ? `<span class="num"><b>${money(d)}</b></span>` : ''}${days != null ? `<span class="${quiet ? 'late' : ''}">${days === 0 ? '오늘 연락' : days + '일 전 연락'}</span>` : ''}</span>
+      ${na.title ? `<span class="deal-next ${late ? 'late' : ''}">→ ${esc(na.title)}${na.date ? ` · ${fmtDate(na.date)}` : ''}</span>` : '<span class="deal-next late">다음 행동을 정해주세요</span>'}
+    </button>
+    ${i >= 0 ? `<div class="deal-move">${i > 0 ? `<button class="icon-btn" data-act="deal-move" data-id="${esc(d.id)}" data-v="${STAGES[i - 1][0]}" aria-label="이전 단계">‹</button>` : '<span></span>'}${i < STAGES.length - 1 ? `<button class="icon-btn" data-act="deal-move" data-id="${esc(d.id)}" data-v="${STAGES[i + 1][0]}" aria-label="다음 단계">›</button>` : `<button class="btn sm" data-act="deal-move" data-id="${esc(d.id)}" data-v="won">수주</button>`}</div>` : ''}
+  </div>`;
+}
+function viewSales(){
+  const open = S.deals.filter(isOpenDeal), closed = S.deals.filter(d => !isOpenDeal(d));
+  const sum = cur => open.filter(d => (d.currency || 'USD') === cur).reduce((a, d) => a + (Number(d.value) || 0), 0);
+  const usd = sum('USD'), krw = sum('KRW');
+  const hidden = new Set(ls.get('hub.dealSkip', []));
+  const sugg = (S.mail.results || []).filter(r => r.tag === 'quote' && !dealForMail(r) && !hidden.has(r.id)).slice(0, 4);
+  const q = quietDeals();
+  return `<div class="sales">
+    <section class="tile"><div class="flow-head"><h2>영업 파이프라인</h2><div class="flow-ctl">
+      <span class="h-actions num">진행 ${open.length}건${usd ? ` · $${usd.toLocaleString('en-US')}` : ''}${krw ? ` · ₩${krw.toLocaleString('ko-KR')}` : ''}</span>
+      <button class="btn primary sm" data-act="deal-new">+ 새 딜</button></div></div>
+      ${sugg.length ? `<div class="group-label" style="margin-top:0">견적 요청 메일에서 찾은 딜 후보</div>${sugg.map(r => `<div class="mrow"><span class="mtag high">견적 요청</span><div class="mrow-main"><b>${esc(r.subject)}</b><span class="meta"><span>${esc(r.from)}</span>${domainOf(r.email) ? `<span>${esc(domainOf(r.email))}</span>` : ''}</span></div>
+        <div class="mrow-act"><button class="btn sm primary" data-act="deal-from-mail" data-tid="${esc(r.id)}">딜 만들기</button><button class="btn sm" data-act="deal-skip" data-tid="${esc(r.id)}">무시</button></div></div>`).join('')}` : ''}
+      ${q.length ? `<div class="group-label overdue">후속 필요 · ${QUIET_DAYS}일 넘게 연락 없음 <span class="num">${q.length}</span></div><div class="quiet-row">${q.map(({ d, days }) => `<span class="quiet-chip"><button data-act="deal-open" data-id="${esc(d.id)}">${esc(d.company)} · ${days}일</button>${d.lastThread && mcp && sample ? `<button class="btn sm" data-act="deal-followup" data-id="${esc(d.id)}">후속 초안</button>` : ''}</span>`).join('')}</div>` : ''}
+    </section>
+    <div class="board">${STAGES.map(([k, n]) => { const ds = open.filter(d => d.stage === k).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+      return `<section class="col"><h3>${n} <span class="num">${ds.length}</span></h3>${ds.map(dealCard).join('') || '<div class="empty">없음</div>'}</section>`; }).join('')}</div>
+    ${closed.length ? `<details class="tile closed"><summary>닫힌 딜 ${closed.length}건 (${CLOSED.map(([k, n]) => `${n} ${closed.filter(d => d.stage === k).length}`).join(' · ')})</summary><div class="closed-list">${closed.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).map(dealCard).join('')}</div></details>` : ''}
+  </div>`;
+}
+let dealDraft = null;
+function openDeal(id, prefill){
+  dealDraft = id === 'new' ? { stage: 'lead', currency: 'USD', services: [], contacts: [], nextAction: {}, ...(prefill || {}) } : JSON.parse(JSON.stringify(S.deals.find(d => d.id === id) || {}));
+  openId = 'deal:' + id; dlgDirty = false; confirmDel = false; renderDialog();
+}
+function renderDealDialog(){
+  const root = $('#dlg-root'), D = dealDraft; if (!D) { root.innerHTML = ''; openId = null; return; }
+  const isNew = openId === 'deal:new', na = D.nextAction || {};
+  root.innerHTML = `<div class="overlay" data-act="dlg-bg"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-h">
+    <h3 id="dlg-h">${isNew ? '새 딜' : '딜 편집'}</h3>
+    <div class="form">
+      <label>회사<input id="dl-company" value="${esc(D.company || '')}" placeholder="예: Netflix"></label>
+      <label>단계<select id="dl-stage">${[...STAGES, ...CLOSED].map(([k, n]) => `<option value="${k}" ${D.stage === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="full">딜 이름<input id="dl-title" value="${esc(D.title || '')}" placeholder="예: 시즌2 한국어 더빙 12화"></label>
+      <div class="full svc-pick"><span class="raw">서비스</span><div>${SERVICES.map(x => `<label class="svc"><input type="checkbox" value="${esc(x)}" ${(D.services || []).includes(x) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div></div>
+      <label>예상 금액<input id="dl-value" type="number" inputmode="decimal" min="0" value="${esc(D.value || '')}" placeholder="예: 18000"></label>
+      <label>통화<select id="dl-cur"><option ${D.currency !== 'KRW' ? 'selected' : ''}>USD</option><option ${D.currency === 'KRW' ? 'selected' : ''}>KRW</option></select></label>
+      <label class="full">언어 쌍 · 분량<input id="dl-langs" value="${esc(D.langs || '')}" placeholder="예: EN→KO, 12화 x 45분"></label>
+      <label class="full">담당자 이메일 (쉼표로 구분)<input id="dl-contacts" value="${esc((D.contacts || []).join(', '))}" placeholder="연락 기록을 자동으로 찾는 데 써요"></label>
+      <label>다음 행동<input id="dl-next" value="${esc(na.title || '')}" placeholder="예: 견적서 송부"></label>
+      <label>언제까지<input id="dl-next-date" type="date" value="${esc(na.date || '')}"></label>
+      <label class="full">메모<textarea id="dl-notes">${esc(D.notes || '')}</textarea></label>
+    </div>
+    ${D.lastTouch ? `<div class="raw">마지막 연락: ${fmtDate(D.lastTouch.slice(0, 10))} (${daysSince(D.lastTouch)}일 전)</div>` : ''}
+    <div class="dlg-actions"><span class="left">${!isNew ? (confirmDel ? '<span style="font-size:13px">딜을 삭제할까요?</span><button class="btn danger" data-act="deal-del-yes">삭제</button><button class="btn" data-act="del-no">아니요</button>' : '<button class="btn danger" data-act="deal-del">삭제</button>') : ''}
+      ${D.company ? `<button class="btn" data-act="ent-open" data-key="${esc('c:' + D.company.trim().toLowerCase())}">회사 타임라인</button>` : ''}</span>
+      <button class="btn" data-act="dlg-close">닫기</button><button class="btn primary" data-act="deal-save">저장</button></div>
+    <div class="raw">다음 행동은 할 일 목록에 자동으로 추가돼요.</div>
+  </div></div>`;
+}
+async function saveDeal(){
+  const v = id => (document.getElementById(id) || {}).value || '';
+  const company = v('dl-company').trim(); if (!company) { setStatus('회사 이름을 넣어주세요.', true); return; }
+  const contacts = (v('dl-contacts').match(EMAIL_RE) || []).map(x => x.toLowerCase());
+  const data = { company, title: v('dl-title').trim(), stage: v('dl-stage'), value: v('dl-value') ? Number(v('dl-value')) : null, currency: v('dl-cur'),
+    langs: v('dl-langs').trim(), contacts, domain: dealDraft.domain || domainOf(contacts[0]) || '', notes: v('dl-notes'),
+    services: [...document.querySelectorAll('.svc-pick input:checked')].map(x => x.value),
+    nextAction: { title: v('dl-next').trim(), date: v('dl-next-date') || null } };
+  if (!isOpenDeal(data) && !(dealDraft.closedAt)) data.closedAt = new Date().toISOString();
+  ['source', 'mailThread', 'mailUrl', 'lastTouch', 'lastThread'].forEach(k => { if (dealDraft[k] && openId === 'deal:new') data[k] = dealDraft[k]; });
+  let id = openId.slice(5);
+  if (id === 'new') id = await Store.dealAdd(data); else await Store.dealUpdate(id, data);
+  closeDialog(); await syncDealTask(id, data); setStatus(`"${company}" 딜을 저장했어요.`);
+}
+function dealFromMail(tid){
+  const r = (S.mail.results || []).find(x => x.id === tid); if (!r) return;
+  const em = String(r.email || '').toLowerCase(), dom = domainOf(em);
+  const company = dom && !GENERIC_DOMAINS.test(dom) ? capW(dom.split('.')[0]) : (r.from || '').split(/[<@]/)[0].trim();
+  openDeal('new', { company, title: r.subject, stage: 'quote', services: guessServices(r.subject + ' ' + (r.why || '')), contacts: em ? [em] : [], domain: dom && !GENERIC_DOMAINS.test(dom) ? dom : '',
+    source: 'mail', mailThread: r.id, mailUrl: r.url, lastTouch: r.addedAt || new Date().toISOString(), lastThread: r.thread || r.id, nextAction: { title: '견적서 송부', date: r.due || ymd(addDays(today0(), 2)) } });
+}
+function entDealsHtml(e){
+  if (!S.settings.sales || !e) return '';
+  const ds = S.deals.filter(d => d.company.toLowerCase() === e.name.toLowerCase() || (d.domain && e.domains.includes(d.domain)) || (d.contacts || []).some(c => e.emails.includes(c)));
+  if (!ds.length) return '';
+  return `<div class="group-label">딜 <span class="num">${ds.length}</span></div><div class="ent-deals">${ds.map(dealCard).join('')}</div>`;
+}
+function renderSettingsDialog(){
+  $('#dlg-root').innerHTML = `<div class="overlay" data-act="dlg-bg"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-h">
+    <h3 id="dlg-h">Shine 설정</h3>
+    <div class="conn-row"><div class="conn-main"><b>영업 기능</b><span class="raw">딜 보드(영업 탭), 견적 메일 → 딜 만들기, 후속 필요 딜 알림, 회사 타임라인의 딜 정보. 꺼도 딜 데이터는 보관돼요.</span></div>
+      <button class="switch" role="switch" aria-checked="${!!S.settings.sales}" data-act="set-sales"><span></span></button></div>
+    <div class="conn-row"><div class="conn-main"><b>연결 관리</b><span class="raw">Gmail · Google 캘린더 · Slack 로그인과 연결 상태</span></div><button class="btn sm" data-act="conn-open">열기</button></div>
+    <div class="dlg-actions"><button class="btn primary" data-act="dlg-close">닫기</button></div>
+  </div></div>`;
 }
 /* ---------- meeting prep ---------- */
 const GENERIC_DOMAINS = /^(gmail|googlemail|yahoo|outlook|hotmail|icloud|naver|daum|kakao|me|live|msn|proton|protonmail)\./i;
@@ -1692,6 +1906,7 @@ function focusTile(){
   return `<section class="tile focus"><h2><span><span class="spark"><svg width="11" height="11" viewBox="0 0 32 32" fill="#fff" aria-hidden="true"><path d="M16 2l3 10.5L30 16l-11 3.5L16 30l-3-10.5L2 16l11-3.5z"/></svg></span>중요한 일</span><span class="h-actions num">${hi.length + hm.length ? (hi.length + hm.length) + '개' : ''}</span></h2>
     ${hi.length ? hi.slice(0, 6).map(i => rowHtml(i, { noBadge: true })).join('') + (hi.length > 6 ? `<div class="more">외 ${hi.length - 6}개는 할 일 탭에서 볼 수 있어요</div>` : '')
       : (hm.length ? '' : '<div class="empty">아직 중요 표시한 일이 없어요. 항목 옆 ☆을 누르거나 "중요"라고 말하면 여기에 올라와요.</div>')}
+    ${salesRadarHtml()}
     ${hm.length ? `<div class="group-label">중요 메일 <span class="num">${hm.length}</span></div>${mailRows}` : ''}
   </section>`;
 }
@@ -1798,8 +2013,8 @@ function related(it){
 }
 /* ---------- reply drafts ---------- */
 const stripQuoted = t => String(t || '').split(/\n(?:On .{5,160}wrote:|-{2,} ?Original Message ?-{2,}|-----Original Message-----|보낸 사람:|From: .+\nSent: )/)[0].replace(/^>.*$/gm, '').trim();
-async function startDraft(tid){
-  const r = (S.mail.results || []).find(x => x.id === tid); if (!r || !mcp || !sample) return;
+async function startDraft(tid, extra){
+  const r = extra || (S.mail.results || []).find(x => x.id === tid); if (!r || !mcp || !sample) return;
   openId = 'd:' + tid; dlgDirty = false; S.draft = { tid, r, loading: true }; renderDialog();
   try {
     const th = (await callMcp('Gmail', 'get_thread', { threadId: tid, messageFormat: 'PLAIN_TEXT' }, { cache: false })).payload || {};
@@ -1892,6 +2107,8 @@ function renderGcalDialog(){
 }
 function renderDialog(){
   if (openId === 'conn') { renderConnDialog(); return; }
+  if (openId === 'settings') { renderSettingsDialog(); return; }
+  if (openId && openId.startsWith('deal:')) { renderDealDialog(); return; }
   if (openId && openId.startsWith('g_')) { renderGcalDialog(); return; }
   if (openId && openId.startsWith('d:')) { renderDraftDialog(); return; }
   const root = $('#dlg-root'); const it = S.items.find(x => x.id === openId);
@@ -1980,8 +2197,10 @@ function render(){
   else if (S.storeMode === 'db') setBanner('');
   const view = $('#view');
   if (S.storeMode === 'loading') { view.innerHTML = '<div class="panel"><div class="empty">일정과 할 일을 불러오는 중이에요…</div></div>'; return; }
-  view.innerHTML = S.tab === 'people' ? viewPeople() : S.tab === 'tasks' ? viewTasks() : S.tab === 'notes' ? viewNotes() : S.tab === 'archive' ? viewArchive() : viewToday();
-  if (openId) { if (openId === 'conn') renderDialog(); else if (openId.startsWith('g_')) renderDialog(); else if (openId.startsWith('d:')) { if (!dlgDirty) renderDialog(); } else if (!S.items.find(x => x.id === openId)) closeDialog(); else if (!dlgDirty) renderDialog(); }
+  const ts = document.getElementById('tab-sales'); if (ts) ts.hidden = !S.settings.sales;
+  if (S.tab === 'sales' && !S.settings.sales) S.tab = 'today';
+  view.innerHTML = S.tab === 'sales' ? viewSales() : S.tab === 'people' ? viewPeople() : S.tab === 'tasks' ? viewTasks() : S.tab === 'notes' ? viewNotes() : S.tab === 'archive' ? viewArchive() : viewToday();
+  if (openId) { if (openId === 'conn' || openId === 'settings') renderDialog(); else if (openId.startsWith('deal:')) { if (!dlgDirty) renderDialog(); } else if (openId.startsWith('g_')) renderDialog(); else if (openId.startsWith('d:')) { if (!dlgDirty) renderDialog(); } else if (!S.items.find(x => x.id === openId)) closeDialog(); else if (!dlgDirty) renderDialog(); }
   tick(); if (typeof liveText === 'function') liveText(); checkAlerts(); checkMeetingReminders();
   const probs = connProblems(), cw = $('#conn-warn');
   if (cw) cw.innerHTML = probs.length ? `<div class="conn-warn"><span>${probs.map(c => `<b>${esc(c.name)}</b> ${esc(connState(c).label)}`).join(' · ')}</span><span style="display:flex;gap:6px"><a class="btn sm primary" href="${CONNECTORS_URL}" target="_blank" rel="noopener" data-act="conn-login">다시 연결</a><button class="btn sm" data-act="conn-open">자세히</button></span></div>` : '';
@@ -1998,6 +2217,17 @@ document.addEventListener('click', async e => {
   switch (act) {
     case 'open': dlgDirty = false; openId = id; confirmDel = false; S.gcConfirm = false; S.gcErr = ''; S.gcDraft = null; renderDialog(); setTimeout(() => { const f = document.getElementById('f-title'); f && f.focus(); }, 0); break;
     case 'toggle': toggleDone(id); break;
+    case 'settings-open': openId = 'settings'; renderDialog(); break;
+    case 'set-sales': { const on = !S.settings.sales; await Store.saveSettings({ sales: on }); renderDialog(); setStatus(on ? '영업 기능을 켰어요. 아래 탭에 "영업"이 생겼어요.' : '영업 기능을 껐어요. 딜 데이터는 그대로 보관돼요.'); if (on) refreshTouches(true); break; }
+    case 'deal-new': openDeal('new'); break;
+    case 'deal-open': openDeal(id); break;
+    case 'deal-save': saveDeal(); break;
+    case 'deal-del': confirmDel = true; renderDialog(); break;
+    case 'deal-del-yes': { const x = openId.slice(5); const t = S.items.find(i => i.dealId === x); closeDialog(); await Store.dealRemove(x); if (t && t.status !== 'done') await Store.archive(t.id); setStatus('딜을 삭제했어요.'); break; }
+    case 'deal-move': { const d = S.deals.find(x => x.id === id); if (d) { const patch = { stage: el.dataset.v }; if (!isOpenDeal(patch)) patch.closedAt = new Date().toISOString(); await Store.dealUpdate(id, patch); if (!isOpenDeal(patch)) { const t = S.items.find(i => i.dealId === id && i.status !== 'done'); if (t) await Store.update(t.id, { status: 'done', doneAt: new Date().toISOString() }); } setStatus(`${d.company} → ${STAGE_NAME[el.dataset.v]}`); } break; }
+    case 'deal-from-mail': dealFromMail(el.dataset.tid); break;
+    case 'deal-skip': ls.set('hub.dealSkip', [...ls.get('hub.dealSkip', []), el.dataset.tid].slice(-200)); render(); break;
+    case 'deal-followup': { const d = S.deals.find(x => x.id === id); if (d && d.lastThread) startDraft(d.lastThread, { id: d.lastThread, subject: d.title || d.company, from: d.company, tag: 'followup', why: `${daysSince(dealTouch(d))}일째 연락이 없는 ${STAGE_NAME[d.stage]} 단계 딜이에요. 부담 없는 후속 메일.` }); break; }
     case 'conn-open': openId = 'conn'; refreshConn(); renderDialog(); break;
     case 'conn-login': S.connAway = Date.now(); break;
     case 'conn-allow': connAllow(el.dataset.key); break;
@@ -2012,7 +2242,7 @@ document.addEventListener('click', async e => {
     case 'ent-sum': entSummary(findEntity(S.entSel)); break;
     case 'morning-ok': ls.set('hub.morningSeen', ymd(today0())); render(); break;
     case 'mail-draft': startDraft(el.dataset.tid); break;
-    case 'dr-retry': if (S.draft) startDraft(S.draft.tid); break;
+    case 'dr-retry': if (S.draft) startDraft(S.draft.tid, S.draft.r); break;
     case 'dr-save': saveDraft(); break;
     case 'prep-brief': { const x = prepTarget(); if (x && x.i.id === id) { delete S.briefs[briefId(x.i)]; S.briefs[briefId(x.i)] = null; makeBrief(x.i); } break; }
     case 'gc-prep': { const ev = (S.gcal.events || []).find(x => x.id === openId); if (ev) { await Store.add({ type: 'task', title: `${ev.title} 준비`, area: 'work', date: ev.date, time: null, endTime: null, status: 'open', priority: 'normal', people: [], org: null, notes: ev.gev.link ? `Google 캘린더: ${ev.gev.link}` : '', source: 'Google 캘린더', raw: '', links: [] }); closeDialog(); setStatus(`"${ev.title} 준비"를 할 일에 추가했어요.`); } break; }
@@ -2094,7 +2324,7 @@ function setMode(m){
   $('#cap-hint').textContent = m === 'line' ? '예: 다음주 수요일 OOO에게 이메일 전달 · 화요일 한국시간 오후 2시 CJ ENM 화상 미팅' : '메모를 붙여넣으면 요약, 후속 액션, 다음 미팅을 뽑아줘요';
   (m === 'line' ? $('#quick') : $('#meeting')).focus();
 }
-function route(){ let h = (location.hash || '#today').slice(1); if (h === 'calendar') { h = 'today'; if (S.flowMode === 'day') S.flowMode = 'week'; } S.tab = ['today','tasks','notes','archive','people'].includes(h) ? h : 'today'; render(); }
+function route(){ let h = (location.hash || '#today').slice(1); if (h === 'calendar') { h = 'today'; if (S.flowMode === 'day') S.flowMode = 'week'; } S.tab = ['today','tasks','notes','archive','people','sales'].includes(h) ? h : 'today'; if (S.tab === 'sales' && S.settings.sales) refreshTouches(); render(); }
 window.matchMedia('(max-width:699px)').addEventListener('change', () => render());
 window.addEventListener('hashchange', route);
 const origRender = render;

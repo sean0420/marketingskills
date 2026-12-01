@@ -6,7 +6,7 @@ Shine은 HTML 파일 하나(`app/shine.html`)로 된 claude.ai 아티팩트다. 
 
 | 기능 | 용도 |
 |---|---|
-| `db` | 일정·할 일·메모(`items`), 메일 브리핑 결과(`mail/latest`), 미팅 브리핑(`briefs/*`) 저장. 접근 규칙: 소유자(Sean)만 읽고 쓰기 |
+| `db` | 일정·할 일·메모(`items`), 메일 브리핑(`mail/latest`), 브리핑(`briefs/*`), 영업 딜(`deals`), 설정(`settings/main`) 저장. 접근 규칙: 소유자(Sean)만 읽고 쓰기 |
 | `sample` | Shine AI. 한 줄 해석(빠른 모델), 미팅 메모 정리와 메일 분석(기본 모델) |
 | `dictation` | 음성 입력 (한국어) |
 | `mcp` | Gmail `search_threads`·`get_thread`·`create_draft`, Google Calendar `list_events`·`create_event` |
@@ -94,6 +94,14 @@ Shine은 HTML 파일 하나(`app/shine.html`)로 된 claude.ai 아티팩트다. 
 3. 받는 사람, 제목, 본문을 고친 뒤 `create_draft`로 마지막 메시지에 대한 답장으로 저장한다(`replyToMessageId`, Gmail 서명 포함).
 4. Shine은 메일을 보내지 않는다. 발송은 Gmail에서 직접 한다. 저장한 메일은 브리핑에 "초안 저장됨 ✓"으로 표시된다.
 5. 그룹 주소(sales@ 등)로 받은 메일은 실제 보낸 사람이 가려질 수 있어 받는 사람 확인 안내를 띄운다.
+
+## 영업 기능 (선택)
+
+- 상단 [설정] → "영업 기능" 스위치. 기본은 꺼짐. 꺼져 있으면 영업 탭, 딜 만들기 버튼, 후속 레이더, 타임라인의 딜 정보가 모두 숨는다. 딜 데이터(`deals` 컬렉션)는 지우지 않는다. 설정은 `settings/main`에 저장해 모든 기기에 같이 적용한다.
+- 딜 필드: `company, title, stage(lead·meeting·quote·nego·won·hold·lost), services[], langs, value, currency(USD·KRW), contacts[], domain, nextAction{title,date}, notes, lastTouch, lastThread, source, mailThread, mailUrl, createdAt, updatedAt, closedAt`.
+- 견적 메일 → 딜: 메일 브리핑에서 "견적 요청"으로 분류된 메일에 [딜 만들기]. 보낸 사람 도메인으로 회사 이름, 제목 키워드로 서비스를 추측해 채우고, 단계는 견적, 다음 행동은 "견적서 송부"(2일 뒤)로 제안한다. 같은 도메인의 진행 중 딜이 있으면 버튼을 숨긴다.
+- 마지막 연락: 영업 탭을 열 때(30분에 한 번) 진행 중 딜마다 담당자 이메일·도메인으로 Gmail 최근 스레드 1개와 지난 캘린더 일정을 찾아 `lastTouch`를 갱신한다. 7일 넘게 연락이 없으면 "후속 필요"로 표시하고, 마지막 스레드로 [후속 초안]을 만든다.
+- 다음 행동: 저장하면 같은 딜의 할 일(`dealId`)을 만들거나 고친다. 딜을 수주·보류·실패로 닫으면 연결된 할 일을 완료 처리한다.
 
 ## 연결 관리
 
