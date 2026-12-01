@@ -221,12 +221,12 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .raw{font-size:12px;color:var(--muted)}
 
 /* mail */
-.mrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:start;padding:10px 4px;border-top:1px solid var(--line)}
+.mrow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px 10px;align-items:start;padding:10px 4px;border-top:1px solid var(--line)}
 .mrow:first-of-type{border-top:0}
 .mrow-main{min-width:0;display:flex;flex-direction:column;gap:2px}
 .mrow-main b{font-weight:550;overflow-wrap:anywhere}
 .mrow-act{grid-column:2;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.mtag{font-size:11px;font-weight:600;border-radius:7px;padding:1px 7px;background:var(--fill);color:var(--muted);margin-top:2px}
+.mtag{justify-self:stretch;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:600;border-radius:7px;padding:1px 4px;background:var(--fill);color:var(--muted);margin-top:2px}
 .mtag.high{background:var(--grad);color:#fff}
 .mtag.lo{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
 .mrow.mp-low .mrow-main b{font-weight:450;color:var(--muted)}
@@ -1227,7 +1227,7 @@ function mailPanel(){
   const res = (S.mail.results || []).filter(r => S.filter === 'all' || r.area === S.filter).sort((a,b) => PRI[a.priority || 'normal'] - PRI[b.priority || 'normal']);
   const KIND = { reply: '답장 필요', followup: '답 기다리는 중', deadline: '마감 있음' };
   const grp = { high: res.filter(r => r.priority === 'high'), normal: res.filter(r => !r.priority || r.priority === 'normal'), low: res.filter(r => r.priority === 'low') };
-  const mrow = r => `<div class="mrow mp-${r.priority || 'normal'}"><span class="mtag ${r.priority === 'high' ? 'high' : r.priority === 'low' ? 'lo' : ''}">${esc(MAIL_TAGS[r.tag] || KIND[r.kind] || '메일')}</span>
+  const mrow = r => `<div class="mrow mp-${r.priority || 'normal'}"><span class="mtag ${r.priority === 'high' ? 'high' : r.priority === 'low' ? 'lo' : ''}">${esc(MAIL_TAGS[r.tag] || ({ reply: '답장', followup: '대기', deadline: '마감' })[r.kind] || '메일')}</span>
       <div class="mrow-main"><b>${r.isNew && r.addedAt && Date.now() - Date.parse(r.addedAt) < 30 * 60000 ? '<span class="prio" style="margin-right:6px;vertical-align:1px">NEW</span>' : ''}${esc(r.subject)}</b><span class="meta">${entLink('p:' + String(r.from || '').trim().toLowerCase(), r.from)}<span>${KIND[r.kind] || ''}</span>${r.due ? `<span class="num ${r.due <= ymd(today0()) ? 'late' : ''}">${fmtDate(r.due)}까지</span>` : ''}${r.area === 'personal' ? '<span>개인</span>' : ''}</span><span class="meta">${esc(r.why)}</span></div>
       <div class="mrow-act">${S.settings.sales && r.tag === 'quote' && !dealForMail(r) ? `<button class="btn sm primary" data-act="deal-from-mail" data-tid="${esc(r.id)}">딜 만들기</button>` : ''}${mcp && sample ? `<button class="btn sm ${r.drafted ? '' : 'primary'}" data-act="mail-draft" data-tid="${esc(r.id)}">${r.drafted ? '초안 저장됨 ✓' : '답장 초안'}</button>` : ''}<button class="btn sm" data-act="mail-task" data-tid="${esc(r.id)}">할 일로</button>${r.url ? `<a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">열기</a>` : ''}<button class="btn sm" data-act="mail-skip" data-tid="${esc(r.id)}" aria-label="넘기기">✕</button></div></div>`;
   const normalShown = S.mailMore ? grp.normal : grp.normal.slice(0, Math.max(0, 4 - grp.high.length));
