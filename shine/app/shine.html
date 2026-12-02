@@ -630,7 +630,7 @@ const S = {
   flowMode: ls.get('hub.flowMode', 'day'), flowDate: today0(),
   sync: { state: 'wait', at: null },
   gcal: { events: [], from: null, to: null, at: null, err: '' },
-  deals: [], settings: { sales: false },
+  deals: [], settings: { sales: false, prep: true, prepHidden: [] },
   mailLoaded: false, mailBusy: false, mailErr: '', mailMore: false, gcConfirm: false, gcBusy: false, gcErr: '',
 };
 let sample = null, dictation = null, mcp = null, autoMailTried = false;
@@ -1771,6 +1771,8 @@ function renderSettingsDialog(){
     <h3 id="dlg-h">Shine 설정</h3>
     <div class="conn-row"><div class="conn-main"><b>영업 기능</b><span class="raw">딜 보드(영업 탭), 견적 메일 → 딜 만들기, 후속 필요 딜 알림, 회사 타임라인의 딜 정보. 꺼도 딜 데이터는 보관돼요.</span></div>
       <button class="switch" role="switch" aria-checked="${!!S.settings.sales}" data-act="set-sales"><span></span></button></div>
+    <div class="conn-row"><div class="conn-main"><b>미팅 준비 카드</b><span class="raw">2시간 안에 시작하는 미팅을 홈 화면 위쪽에 크게 보여주고, 30분 전에 Shine 브리핑을 자동으로 만들어요. 끄면 카드와 자동 브리핑이 모두 멈춰요.</span></div>
+      <button class="switch" role="switch" aria-checked="${S.settings.prep !== false}" data-act="set-prep"><span></span></button></div>
     <div class="conn-row"><div class="conn-main"><b>연결 관리</b><span class="raw">Gmail · Google 캘린더 · Slack 로그인과 연결 상태</span></div><button class="btn sm" data-act="conn-open">열기</button></div>
     <div class="dlg-actions"><button class="btn primary" data-act="dlg-close">닫기</button></div>
   </div></div>`;
@@ -1780,7 +1782,7 @@ const GENERIC_DOMAINS = /^(gmail|googlemail|yahoo|outlook|hotmail|icloud|naver|d
 function prepTarget(){
   const now = Date.now(), t = ymd(today0());
   const evs = visible().filter(i => i.type === 'event' && i.time && i.date === t).map(i => { const st = wallToUtc(i.date, i.time, LTZ), en = i.endTime ? wallToUtc(i.date, i.endTime, LTZ) : st + 3600000; return { i, st, en }; })
-    .filter(x => x.en > now && x.st - now <= 2 * 3600000).sort((a,b) => a.st - b.st);
+    .filter(x => x.en > now && x.st - now <= 2 * 3600000 && !(S.settings.prepHidden || []).includes(briefId(x.i))).sort((a,b) => a.st - b.st);
   return evs[0] || null;
 }
 function meetingKeys(ev){
@@ -1841,6 +1843,7 @@ function prepCountdown(x){
   return m > 0 ? (m >= 60 ? `${Math.floor(m/60)}시간 ${m%60 ? (m%60) + '분 ' : ''}후 시작` : `${m}분 후 시작`) : '진행 중';
 }
 function prepTile(){
+  if (S.settings.prep === false) return '';
   const x = prepTarget(); if (!x) return '';
   const ev = x.i, g = ev.gev || {}, id = briefId(ev), b = S.briefs[id];
   if (!(id in S.briefs)) loadBrief(ev);
@@ -1857,7 +1860,7 @@ function prepTile(){
     : `<div class="brief"><p>미팅 30분 전에 Shine이 자동으로 브리핑을 만들어요. 지금 보려면 눌러주세요.</p><button class="btn primary sm" data-act="prep-brief" data-id="${esc(ev.id)}" style="align-self:flex-start">Shine 브리핑 만들기</button></div>`;
   return `<section class="tile prep"><div class="prep-head"><div><span class="prep-cd" id="prep-cd">${prepCountdown(x)}</span><h2>${esc(ev.title)}</h2>
       <span class="meta" style="font-size:13px"><span class="num">${ev.time}${ev.endTime ? '–' + ev.endTime : ''}</span>${nAtt ? `<span>참석자 ${nAtt}명</span>` : ''}${ev.source === 'gcal' ? '<span class="gtag">Google</span>' : ''}</span></div>
-      <div class="prep-acts">${g.meet ? `<a class="btn primary" href="${esc(g.meet)}" target="_blank" rel="noopener">Meet 참여</a>` : ''}<button class="btn" data-act="open" data-id="${esc(ev.id)}">일정 보기</button></div></div>
+      <div class="prep-acts">${g.meet ? `<a class="btn primary" href="${esc(g.meet)}" target="_blank" rel="noopener">Meet 참여</a>` : ''}<button class="btn" data-act="open" data-id="${esc(ev.id)}">일정 보기</button><button class="btn" data-act="prep-hide" data-id="${esc(ev.id)}" aria-label="미팅 준비 카드 닫기" title="이 미팅 카드 닫기">✕</button></div></div>
     <div class="prep-grid">${briefHtml}
       <div class="prep-side">${items.length ? `<div class="group-label" style="margin-top:0">관련 할 일·메모</div>${items.map(i => rowHtml(i, { noSwipe: true })).join('')}` : ''}
         ${mails.length ? `<div class="group-label">관련 메일</div>${mails.map(r => `<div class="row"><span class="kind">메일</span><a class="row-main" href="${esc(r.url || '#')}" target="_blank" rel="noopener" style="text-decoration:none"><span class="title">${esc(r.subject)}</span><span class="meta"><span>${esc(r.from)}</span></span></a></div>`).join('')}` : ''}
@@ -2243,6 +2246,8 @@ document.addEventListener('click', async e => {
     case 'mail-draft': startDraft(el.dataset.tid); break;
     case 'dr-retry': if (S.draft) startDraft(S.draft.tid, S.draft.r); break;
     case 'dr-save': saveDraft(); break;
+    case 'prep-hide': { const x = prepTarget(); if (x && x.i.id === id) { const hid = [...(S.settings.prepHidden || []).filter(h => h !== briefId(x.i)), briefId(x.i)].slice(-50); await Store.saveSettings({ prepHidden: hid }); setStatus('이 미팅 카드를 닫았어요. 다음 미팅은 다시 보여드려요. [설정]에서 아예 끌 수 있어요.'); } break; }
+    case 'set-prep': { const on = S.settings.prep === false; await Store.saveSettings({ prep: on }); renderDialog(); setStatus(on ? '미팅 준비 카드를 켰어요.' : '미팅 준비 카드를 껐어요. 미팅 리마인더 알림은 그대로 와요.'); break; }
     case 'prep-brief': { const x = prepTarget(); if (x && x.i.id === id) { delete S.briefs[briefId(x.i)]; S.briefs[briefId(x.i)] = null; makeBrief(x.i); } break; }
     case 'gc-prep': { const ev = (S.gcal.events || []).find(x => x.id === openId); if (ev) { await Store.add({ type: 'task', title: `${ev.title} 준비`, area: 'work', date: ev.date, time: null, endTime: null, status: 'open', priority: 'normal', people: [], org: null, notes: ev.gev.link ? `Google 캘린더: ${ev.gev.link}` : '', source: 'Google 캘린더', raw: '', links: [] }); closeDialog(); setStatus(`"${ev.title} 준비"를 할 일에 추가했어요.`); } break; }
     case 'cf-no': { if (el.classList.contains('overlay') && e.target !== el) return; const P = pendingDelete; pendingDelete = null; renderConfirm(); if (P && P.onNo) P.onNo(); break; }
